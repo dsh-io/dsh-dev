@@ -1,10 +1,14 @@
 {
-  "name": "dsh-dev",
+  "name": "@dsh-io/dsh-dev",
   "version": "0.1.0",
   "type": "module",
   "bin": { "dsh-dev": "./dist/cli.js" },
   "files": ["dist", "templates"],
   "engines": { "node": ">=20" },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
   "scripts": {
     "build": "tsc",
     "test": "vitest run",

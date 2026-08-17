@@ -25,7 +25,7 @@ async function main() {
         console.log('Next steps:')
         console.log(`  cd ${name}`)
         console.log('  pnpm install && pnpm build')
-        console.log('  npx dsh-dev dev')
+        console.log('  npx @dsh-io/dsh-dev dev')
       } catch (err) {
         console.error(`Error: ${(err as Error).message}`)
         process.exitCode = 1

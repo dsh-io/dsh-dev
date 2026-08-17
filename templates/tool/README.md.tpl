@@ -5,7 +5,7 @@ A dsh plugin scaffolded by [dsh-dev](https://github.com/dsh-io/dsh-dev).
 ## Develop
 
 ```bash
-npx dsh-dev dev
+npx @dsh-io/dsh-dev dev
 ```
 
 ## Install

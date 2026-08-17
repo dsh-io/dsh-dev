@@ -5,7 +5,7 @@ Toolchain CLI for [DeepSeek Harness](https://deepseek.com/harness) (dsh) plugin 
 ## Install
 
 ```bash
-npx dsh-dev --help
+npx @dsh-io/dsh-dev --help
 ```
 
 ## Commands
