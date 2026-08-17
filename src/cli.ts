@@ -1,14 +1,15 @@
 #!/usr/bin/env node
+import fs from 'node:fs'
 import path from 'node:path'
-import { Command } from 'commander'
+import { Command, CommanderError } from 'commander'
 import { scaffoldPlugin, resolveScaffoldDefaults, askForType } from './scaffold/index.js'
 import { runDev } from './dev/index.js'
-import { runCheck } from './check/index.js'
+import { runCheck, validateManifest } from './check/index.js'
 import { runPublishChecks, dryRunPublish } from './publish/index.js'
-import { validateManifest } from './check/index.js'
 
 async function main() {
   const program = new Command()
+  program.exitOverride()
   program.name('dsh-dev').description('dsh plugin development toolchain').version('0.1.0')
 
   program
@@ -74,9 +75,14 @@ async function main() {
     .option('--no-dry-run', 'skip npm publish --dry-run')
     .action(async (opts: { dryRun: boolean }) => {
       try {
-        const problems = await runPublishChecks(process.cwd())
+        const projectDir = process.cwd()
+        const pkg = JSON.parse(fs.readFileSync(path.join(projectDir, 'package.json'), 'utf8'))
+        const problems = [
+          ...validateManifest(pkg, projectDir),
+          ...(await runPublishChecks(projectDir)),
+        ]
         if (opts.dryRun) {
-          await dryRunPublish(process.cwd())
+          await dryRunPublish(projectDir)
         }
         if (problems.length === 0) {
           console.log('Ready to publish. Reminder: add the GitHub topic "dsh-plugin" to your repository.')
@@ -90,7 +96,15 @@ async function main() {
       }
     })
 
-  program.parse(process.argv)
+  try {
+    program.parse(process.argv)
+  } catch (err) {
+    if (err instanceof CommanderError) {
+      if (err.exitCode !== 0) process.exitCode = 2
+      return
+    }
+    throw err
+  }
 }
 
 main()
