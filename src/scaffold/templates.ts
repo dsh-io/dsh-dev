@@ -18,13 +18,20 @@ export function renderTemplate(
   return out
 }
 
+function collect(dir: string, prefix: string, out: Record<string, string>): void {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      collect(full, `${prefix}${entry.name}/`, out)
+    } else if (entry.isFile() && entry.name.endsWith('.tpl')) {
+      out[`${prefix}${entry.name.replace(/\.tpl$/, '')}`] = fs.readFileSync(full, 'utf8')
+    }
+  }
+}
+
 export function loadToolTemplate(): Record<string, string> {
   const dir = path.resolve(here, '../../templates/tool')
   const out: Record<string, string> = {}
-  for (const file of fs.readdirSync(dir)) {
-    if (!file.endsWith('.tpl')) continue
-    const rel = file.replace(/\.tpl$/, '')
-    out[rel] = fs.readFileSync(path.join(dir, file), 'utf8')
-  }
+  collect(dir, '', out)
   return out
 }
