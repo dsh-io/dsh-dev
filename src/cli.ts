@@ -4,6 +4,8 @@ import { Command } from 'commander'
 import { scaffoldPlugin, resolveScaffoldDefaults, askForType } from './scaffold/index.js'
 import { runDev } from './dev/index.js'
 import { runCheck } from './check/index.js'
+import { runPublishChecks, dryRunPublish } from './publish/index.js'
+import { validateManifest } from './check/index.js'
 
 async function main() {
   const program = new Command()
@@ -56,6 +58,28 @@ async function main() {
         const problems = await runCheck(process.cwd(), { smoke: opts.smoke })
         if (problems.length === 0) {
           console.log('All checks passed.')
+          return
+        }
+        for (const p of problems) console.error(`- ${p}`)
+        process.exitCode = 1
+      } catch (err) {
+        console.error(`Error: ${(err as Error).message}`)
+        process.exitCode = 1
+      }
+    })
+
+  program
+    .command('publish')
+    .description('run the publish checklist and preview the npm pack')
+    .option('--no-dry-run', 'skip npm publish --dry-run')
+    .action(async (opts: { dryRun: boolean }) => {
+      try {
+        const problems = await runPublishChecks(process.cwd())
+        if (opts.dryRun) {
+          await dryRunPublish(process.cwd())
+        }
+        if (problems.length === 0) {
+          console.log('Ready to publish. Reminder: add the GitHub topic "dsh-plugin" to your repository.')
           return
         }
         for (const p of problems) console.error(`- ${p}`)
