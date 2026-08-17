@@ -1,6 +1,6 @@
 # {{pluginId}}
 
-A dsh plugin scaffolded by [dsh-dev](https://github.com/).
+A dsh plugin scaffolded by [dsh-dev](https://github.com/dsh-io/dsh-dev).
 
 ## Develop
 
