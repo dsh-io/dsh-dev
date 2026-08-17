@@ -3,6 +3,7 @@ import path from 'node:path'
 import { Command } from 'commander'
 import { scaffoldPlugin, resolveScaffoldDefaults, askForType } from './scaffold/index.js'
 import { runDev } from './dev/index.js'
+import { runCheck } from './check/index.js'
 
 async function main() {
   const program = new Command()
@@ -40,6 +41,25 @@ async function main() {
         }
         process.once('SIGINT', () => void shutdown())
         process.once('SIGTERM', () => void shutdown())
+      } catch (err) {
+        console.error(`Error: ${(err as Error).message}`)
+        process.exitCode = 1
+      }
+    })
+
+  program
+    .command('check')
+    .description('validate a dsh plugin project')
+    .option('--smoke', 'additionally boot dsh with the plugin mounted')
+    .action(async (opts: { smoke?: boolean }) => {
+      try {
+        const problems = await runCheck(process.cwd(), { smoke: opts.smoke })
+        if (problems.length === 0) {
+          console.log('All checks passed.')
+          return
+        }
+        for (const p of problems) console.error(`- ${p}`)
+        process.exitCode = 1
       } catch (err) {
         console.error(`Error: ${(err as Error).message}`)
         process.exitCode = 1
